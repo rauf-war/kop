@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Aksiyalar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f5f0eb;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #888;
+    --accent: #e63946;
+    --accent2: #2a9d8f;
+    --accent3: #e9c46a;
+    --badge-bg: #fff3f3;
+    --badge-text: #e63946;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* Telegram theme integration */
+  body.tg-dark {
+    --bg: #1c1c1e;
+    --card: #2c2c2e;
+    --text: #f5f5f5;
+    --muted: #aaa;
+    --shadow: 0 2px 16px rgba(0,0,0,0.3);
+    --badge-bg: #3a1a1a;
+  }
+
+  .header {
+    background: var(--accent);
+    padding: 20px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .header h1 {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .header p {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+  }
+
+  .timer-box {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 6px 12px;
+    text-align: center;
+  }
+
+  .timer-label {
+    color: rgba(255,255,255,0.8);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .timer-value {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 16px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    background: var(--card);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 800;
+    padding: 16px 16px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-title span {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .card:active { transform: scale(0.97); }
+
+  .card-img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    background: #f0ece8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+
+  .card-body {
+    padding: 10px 12px 12px;
+  }
+
+  .card-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .prices {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .price-new {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .price-old {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .discount-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+
+  .hot-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #ff9f1c;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 8px;
+  }
+
+  .add-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px;
+    border-radius: 10px;
+    border: none;
+    background: #f5f0eb;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .add-btn.added {
+    background: var(--accent2);
+    color: #fff;
+  }
+
+  /* Wide card */
+  .card-wide {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+  }
+  .card-wide .card-img {
+    width: 120px;
+    height: 90px;
+    flex-shrink: 0;
+    font-size: 40px;
+  }
+  .card-wide .card-body {
+    flex: 1;
+  }
+
+  /* Basket bar */
+  .basket-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+  }
+  .basket-bar.visible { transform: translateY(0); }
+  .basket-bar .count {
+    background: rgba(255,255,255,0.3);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-left: 8px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    display: none;
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .pop { animation: pop 0.3s ease; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>🔥 Aksiyalar</h1>
+      <p>Bugungi maxsus takliflar</p>
+    </div>
+    <div class="timer-box">
+      <div class="timer-label">tugaydi</div>
+      <div class="timer-value" id="timer">--:--:--</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="filterCards('all', this)">Barchasi</div>
+  <div class="tab" onclick="filterCards('food', this)">🍕 Oziq-ovqat</div>
+  <div class="tab" onclick="filterCards('tech', this)">📱 Texnika</div>
+  <div class="tab" onclick="filterCards('fashion', this)">👗 Kiyim</div>
+  <div class="tab" onclick="filterCards('beauty', this)">💄 Go'zallik</div>
+</div>
+
+<div class="section-title">Super takliflar <span id="count-badge">8 ta</span></div>
+
+<div class="cards-grid" id="cardsGrid"></div>
+
+<div class="basket-bar" id="basketBar" onclick="checkout()">
+  <span>🛒 Buyurtma berish <span class="count" id="cartCount">0</span></span>
+  <span id="cartTotal">0 so'm</span>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  if (tg.colorScheme === 'dark') document.body.classList.add('tg-dark');
+}
+
+const products = [
+  { id:1, name:"Margherita Pizza", emoji:"🍕", cat:"food", price:25000, old:45000, discount:44, hot:true },
+  { id:2, name:"Samsung Quloqchin", emoji:"🎧", cat:"tech", price:189000, old:320000, discount:41, hot:false },
+  { id:3, name:"Yozgi Ko'ylak", emoji:"👕", cat:"fashion", price:79000, old:130000, discount:39, hot:false },
+  { id:4, name:"Lipstick To'plami", emoji:"💄", cat:"beauty", price:55000, old:89000, discount:38, hot:true },
+  { id:5, name:"Burger Mega Set", emoji:"🍔", cat:"food", price:39000, old:65000, discount:40, hot:false, wide:true },
+  { id:6, name:"Wireless Mouse", emoji:"🖱️", cat:"tech", price:95000, old:150000, discount:37, hot:false },
+  { id:7, name:"Jeans Slim Fit", emoji:"👖", cat:"fashion", price:145000, old:220000, discount:34, hot:true },
+  { id:8, name:"Yuz kremi", emoji:"🧴", cat:"beauty", price:42000, old:70000, discount:40, hot:false },
+];
+
+let cart = {};
+let currentFilter = 'all';
+
+function fmt(n) {
+  return n.toLocaleString('uz-UZ') + " so'm";
+}
+
+function renderCards(filter='all') {
+  const grid = document.getElementById('cardsGrid');
+  const filtered = filter === 'all' ? products : products.filter(p => p.cat === filter);
+  document.getElementById('count-badge').textContent = filtered.length + ' ta';
+  
+  grid.innerHTML = filtered.map(p => {
+    const isAdded = !!cart[p.id];
+    const wideClass = p.wide ? 'card-wide' : '';
+    return `
+    <div class="card ${wideClass}" id="card-${p.id}">
+      <div class="card-img" style="font-size:${p.wide?'36':'48'}px">${p.emoji}</div>
+      <span class="discount-badge">-${p.discount}%</span>
+      ${p.hot ? '<span class="hot-badge">🔥 HOT</span>' : ''}
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="prices">
+          <span class="price-new">${fmt(p.price)}</span>
+          <span class="price-old">${fmt(p.old)}</span>
+        </div>
+        <button class="add-btn ${isAdded?'added':''}" onclick="toggleCart(${p.id}, event)">
+          ${isAdded ? '✓ Qo\'shildi' : '+ Savatga'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCart(id, e) {
+  e.stopPropagation();
+  const btn = e.target;
+  if (cart[id]) {
+    delete cart[id];
+    btn.textContent = '+ Savatga';
+    btn.classList.remove('added');
+  } else {
+    const p = products.find(x => x.id === id);
+    cart[id] = p;
+    btn.textContent = "✓ Qo'shildi";
+    btn.classList.add('added');
+    btn.classList.add('pop');
+    setTimeout(() => btn.classList.remove('pop'), 300);
+  }
+  updateBasket();
+}
+
+function updateBasket() {
+  const items = Object.values(cart);
+  const bar = document.getElementById('basketBar');
+  document.getElementById('cartCount').textContent = items.length;
+  const total = items.reduce((s, p) => s + p.price, 0);
+  document.getElementById('cartTotal').textContent = fmt(total);
+  bar.classList.toggle('visible', items.length > 0);
+}
+
+function filterCards(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderCards(cat);
+}
+
+function checkout() {
+  const items = Object.values(cart);
+  if (!items.length) return;
+  const total = items.reduce((s, p) => s + p.price, 0);
+  const orderData = JSON.stringify({
+    items: items.map(p => ({ name: p.name, price: p.price })),
+    total: total,
+    time: new Date().toISOString()
+  });
+  if (tg) {
+    tg.sendData(orderData);
+  } else {
+    alert('Buyurtma:\n' + items.map(p => p.name).join(', ') + '\nJami: ' + fmt(total));
+  }
+}
+
+// Countdown timer — soat oxirigacha
+function updateTimer() {
+  const now = new Date();
+  const end = new Date(now);
+  end.setHours(23, 59, 59, 0);
+  const diff = end - now;
+  const h = Math.floor(diff / 3600000).toString().padStart(2,'0');
+  const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2,'0');
+  const s = Math.floor((diff % 60000) / 1000).toString().padStart(2,'0');
+  document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateTimer, 1000);
+updateTimer();
+
+renderCards();
+</script>
+</body>
+</html>
